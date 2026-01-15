@@ -1,0 +1,92 @@
+const { Client } = require('pg');
+
+exports.handler = async (event, context) => {
+    // Connect to Neon Database
+    const client = new Client({
+        connectionString: process.env.DATABASE_URL,
+        ssl: { rejectUnauthorized: false }
+    });
+
+    try {
+        await client.connect();
+
+        const path = event.path.replace(/\.netlify\/functions\/[^/]+/, '');
+        const segments = path.split('/').filter(Boolean);
+        const action = segments[0] || event.queryStringParameters.action; // Handle both path styles
+
+        // 1. HANDLE PERMIT SUBMISSION
+        if (event.httpMethod === 'POST' && action === 'submit-permit') {
+            const data = JSON.parse(event.body);
+            
+            // Generate a real reference number
+            const refNumber = 'KURPB-' + Math.floor(10000000 + Math.random() * 90000000);
+
+            const query = `
+                INSERT INTO permits 
+                (reference_number, full_name, email, phone, property_address, project_type, proposed_use, total_area)
+                VALUES ($1, $2, $3, $4, $5, $6, $7, $8)
+                RETURNING reference_number
+            `;
+            const values = [
+                refNumber, 
+                data.applicantName, 
+                data.applicantEmail, 
+                data.applicantPhone, 
+                data.propertyAddress,
+                data.projectType,
+                data.proposedUse,
+                data.totalArea
+            ];
+
+            await client.query(query, values);
+            await client.end();
+
+            return {
+                statusCode: 200,
+                body: JSON.stringify({ success: true, reference: refNumber })
+            };
+        }
+
+        // 2. HANDLE PERMIT VERIFICATION
+        if (event.httpMethod === 'GET' && action === 'verify-permit') {
+            const permitId = event.queryStringParameters.id;
+
+            const query = `SELECT * FROM permits WHERE reference_number = $1`;
+            const result = await client.query(query, [permitId]);
+            await client.end();
+
+            if (result.rows.length > 0) {
+                return {
+                    statusCode: 200,
+                    body: JSON.stringify({ found: true, data: result.rows[0] })
+                };
+            } else {
+                return {
+                    statusCode: 200,
+                    body: JSON.stringify({ found: false })
+                };
+            }
+        }
+
+        // 3. HANDLE CONTACT MESSAGES
+        if (event.httpMethod === 'POST' && action === 'submit-message') {
+            const data = JSON.parse(event.body);
+            const query = `INSERT INTO messages (full_name, email, reason, subject, message) VALUES ($1, $2, $3, $4, $5)`;
+            await client.query(query, [data.fullName, data.email, data.contactType, data.subject, data.message]);
+            await client.end();
+
+            return { statusCode: 200, body: JSON.stringify({ success: true }) };
+        }
+
+        await client.end();
+        return { statusCode: 400, body: "Invalid Action" };
+
+    } catch (error) {
+        console.error('Database Error:', error);
+        await client.end();
+        return {
+            statusCode: 500,
+            body: JSON.stringify({ error: "Database connection failed", details: error.message })
+        };
+    }
+};

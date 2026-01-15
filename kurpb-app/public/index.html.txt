@@ -1,0 +1,296 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Katsina Urban & Regional Planning Board</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body { font-family: 'Inter', sans-serif; background-color: #f0f2f5; scroll-behavior: smooth; }
+        .page-content { min-height: calc(100vh - 128px); @apply p-4 sm:p-6 md:p-8 flex flex-col items-center; }
+        .content-card { @apply max-w-4xl w-full bg-white rounded-lg shadow-xl p-6 sm:p-8 md:p-10 mb-8; }
+        .approval-display { background-color: #ffffff; border: 2px solid #fb923c; box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1); min-height: 400px; padding: 2rem; margin-top: 2rem; line-height: 1.6; color: #333; position: relative; overflow: hidden; }
+        .signature-line { border-top: 1px dashed #bbb; width: 200px; margin-top: 50px; padding-top: 5px; text-align: center; }
+        .watermark { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%) rotate(-45deg); opacity: 0.1; font-size: 3rem; font-weight: bold; color: #fb923c; pointer-events: none; white-space: nowrap; z-index: 0; }
+        .result-box { min-height: 150px; transition: all 0.3s ease-in-out; }
+        .valid { border-color: #10B981; background-color: #ECFDF5; color: #065F46; }
+        .invalid { border-color: #EF4444; background-color: #FEF2F2; color: #991B1B; }
+        input[type="file"]::file-selector-button { @apply bg-blue-500 text-white font-semibold py-2 px-4 rounded-md cursor-pointer hover:bg-blue-600 transition duration-300 ease-in-out; }
+        .form-section { @apply mb-8 p-6 bg-gray-50 rounded-lg shadow-inner; }
+        .barcode-container { width: 192px; height: 96px; background-color: white; border: 1px solid #ccc; display: flex; align-items: center; justify-content: center; margin: 0 auto 1.5rem auto; padding: 0.5rem; box-shadow: inset 0 0 5px rgba(0,0,0,0.1); }
+        /* Loading Spinner */
+        .loader { border: 4px solid #f3f3f3; border-top: 4px solid #3498db; border-radius: 50%; width: 24px; height: 24px; animation: spin 2s linear infinite; display: inline-block; vertical-align: middle; margin-right: 10px;}
+        @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+    </style>
+</head>
+<body class="bg-orange-50 relative">
+
+    <!-- Header -->
+    <header class="bg-orange-600 text-white p-4 shadow-lg sticky top-0 z-50">
+        <div class="container mx-auto flex flex-col md:flex-row justify-between items-center">
+            <div class="flex items-center mb-4 md:mb-0">
+                <svg class="w-8 h-8 mr-3 text-orange-200" fill="currentColor" viewBox="0 0 24 24"><path d="M12 2L2 7v10l10 5 10-5V7L12 2zm0 2.31L18.49 7 12 9.69 5.51 7 12 4.31zM4 8.78l7 3.5v7.02L4 15.8V8.78zm16 0v7.02l-7 3.5V12.28l7-3.5z"></path></svg>
+                <h1 class="text-xl sm:text-2xl font-bold">Katsina Urban & Regional Planning Board</h1>
+            </div>
+            <nav>
+                <div class="flex flex-col md:flex-row items-center gap-4">
+                    <button onclick="recordAndDownloadDemo()" class="bg-red-600 text-white hover:bg-red-700 border border-white px-4 py-1.5 rounded-full font-bold text-sm shadow-md transition-all transform hover:scale-105 flex items-center gap-2">
+                        <span class="w-3 h-3 bg-white rounded-full animate-pulse"></span> Record Demo
+                    </button>
+                    <ul class="flex flex-wrap justify-center md:justify-end space-x-4 sm:space-x-6 text-sm sm:text-base">
+                        <li><a href="#" onclick="showPage('homePage')" class="hover:text-orange-200 transition duration-300">Home</a></li>
+                        <li><a href="#" onclick="showPage('permitRequestPage')" class="hover:text-orange-200 transition duration-300">Apply</a></li>
+                        <li><a href="#" onclick="showPage('permitVerificationPage')" class="hover:text-orange-200 transition duration-300">Verify</a></li>
+                        <li><a href="#" onclick="showPage('managementPage')" class="hover:text-orange-200 transition duration-300">Management</a></li>
+                        <li><a href="#" onclick="showPage('contactPage')" class="hover:text-orange-200 transition duration-300">Contact</a></li>
+                    </ul>
+                </div>
+            </nav>
+        </div>
+    </header>
+
+    <main class="container mx-auto mt-8">
+        <!-- Home Page -->
+        <div id="homePage" class="page-content">
+            <div class="content-card text-center">
+                <h2 class="text-3xl sm:text-4xl font-extrabold text-orange-700 mb-6">Welcome</h2>
+                <p class="text-lg text-gray-700 mb-8 max-w-2xl mx-auto">Your partner in planned and sustainable urban development in Katsina State.</p>
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                    <div id="card-apply" class="p-6 bg-orange-100 rounded-lg shadow-md hover:shadow-lg transition duration-300">
+                        <h3 class="text-xl font-semibold text-orange-800 mb-3">Apply for Permit</h3>
+                        <button onclick="showPage('permitRequestPage')" class="bg-orange-500 hover:bg-orange-600 text-white font-bold py-2 px-4 rounded-md">Apply Now</button>
+                    </div>
+                    <div id="card-verify" class="p-6 bg-orange-100 rounded-lg shadow-md hover:shadow-lg transition duration-300">
+                        <h3 class="text-xl font-semibold text-orange-800 mb-3">Verify Permit</h3>
+                        <button onclick="showPage('permitVerificationPage')" class="bg-orange-500 hover:bg-orange-600 text-white font-bold py-2 px-4 rounded-md">Verify Here</button>
+                    </div>
+                    <div id="card-contact" class="p-6 bg-orange-100 rounded-lg shadow-md hover:shadow-lg transition duration-300">
+                        <h3 class="text-xl font-semibold text-orange-800 mb-3">Inquiries</h3>
+                        <button onclick="showPage('contactPage')" class="bg-orange-500 hover:bg-orange-600 text-white font-bold py-2 px-4 rounded-md">Contact Us</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Management Page -->
+        <div id="managementPage" class="page-content hidden">
+            <div class="content-card">
+                <h2 class="text-3xl sm:text-4xl font-bold text-gray-800 mb-6 text-center">Our Management Team</h2>
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+                    <div class="bg-orange-50 rounded-lg shadow-md p-6 text-center">
+                        <img src="https://placehold.co/120x120/FFC107/FFFFFF?text=Photo" class="rounded-full mx-auto mb-4 w-24 h-24 object-cover">
+                        <h3 class="text-xl font-semibold text-gray-800">Abbas Sambo</h3>
+                        <p class="text-orange-600 font-medium">General Manager</p>
+                    </div>
+                    <div class="bg-orange-50 rounded-lg shadow-md p-6 text-center">
+                        <img src="https://placehold.co/120x120/FFC107/FFFFFF?text=Photo" class="rounded-full mx-auto mb-4 w-24 h-24 object-cover">
+                        <h3 class="text-xl font-semibold text-gray-800">TPL. Buhari Mani</h3>
+                        <p class="text-orange-600 font-medium">Director of Planning</p>
+                    </div>
+                    <div class="bg-orange-50 rounded-lg shadow-md p-6 text-center">
+                        <img src="https://placehold.co/120x120/FFC107/FFFFFF?text=Photo" class="rounded-full mx-auto mb-4 w-24 h-24 object-cover">
+                        <h3 class="text-xl font-semibold text-gray-800">Ibrahim Lawal Mashi</h3>
+                        <p class="text-orange-600 font-medium">Secretary</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Permit Request Page (Connected to API) -->
+        <div id="permitRequestPage" class="page-content hidden">
+            <div class="content-card">
+                <h2 class="text-2xl sm:text-3xl font-bold text-gray-800 mb-6 text-center">Submit Building Permit Request</h2>
+                <form id="permitRequestForm" class="space-y-6">
+                    <div class="form-section">
+                        <h3 class="text-xl font-semibold text-gray-700 mb-4">Details</h3>
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                            <div><label class="block text-gray-700 text-sm font-medium mb-1">Full Name</label><input type="text" id="applicantName" class="w-full p-2 border rounded" required></div>
+                            <div><label class="block text-gray-700 text-sm font-medium mb-1">Email</label><input type="email" id="applicantEmail" class="w-full p-2 border rounded" required></div>
+                            <div><label class="block text-gray-700 text-sm font-medium mb-1">Phone</label><input type="tel" id="applicantPhone" class="w-full p-2 border rounded" required></div>
+                            <div><label class="block text-gray-700 text-sm font-medium mb-1">Address</label><input type="text" id="propertyAddress" class="w-full p-2 border rounded" required></div>
+                            <div><label class="block text-gray-700 text-sm font-medium mb-1">Type</label><select id="projectType" class="w-full p-2 border rounded"><option value="Residential">Residential</option><option value="Commercial">Commercial</option></select></div>
+                            <div><label class="block text-gray-700 text-sm font-medium mb-1">Proposed Use</label><input type="text" id="proposedUse" class="w-full p-2 border rounded" required></div>
+                            <div><label class="block text-gray-700 text-sm font-medium mb-1">Total Area (sqm)</label><input type="number" id="totalArea" class="w-full p-2 border rounded" required></div>
+                        </div>
+                    </div>
+                    <button id="submitPermitBtn" type="submit" class="w-full bg-green-600 hover:bg-green-700 text-white font-bold py-3 rounded">Submit Permit Request</button>
+                    <p id="formStatus" class="text-center text-sm mt-2 text-gray-500 hidden"><span class="loader"></span> Saving to Neon Database...</p>
+                </form>
+                <div id="permitRequestConfirmation" class="mt-8 p-6 bg-green-100 border border-green-400 text-green-700 rounded-md hidden">
+                    <h3 class="font-bold text-lg mb-2">Success!</h3>
+                    <p>Your data has been saved to the database.</p>
+                    <p>Reference: <span id="refNumber" class="font-semibold"></span></p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Permit Verification Page (Connected to API) -->
+        <div id="permitVerificationPage" class="page-content hidden">
+            <div class="content-card">
+                <h2 class="text-2xl sm:text-3xl font-bold text-gray-800 mb-6 text-center">Verify Building Permit</h2>
+                <div class="mb-6">
+                    <label class="block text-gray-700 text-sm font-medium mb-2">Enter Permit ID</label>
+                    <input type="text" id="permitIdInput" class="w-full p-3 border border-gray-300 rounded focus:ring-2 focus:ring-blue-500">
+                </div>
+                <button id="verifyBtn" class="w-full bg-blue-600 hover:bg-blue-700 text-white font-bold py-3 rounded">Verify Permit</button>
+                <div id="verificationResult" class="result-box mt-8 p-6 rounded-lg border-2 hidden">
+                    <h3 id="resultStatus" class="text-xl font-bold mb-4"></h3>
+                    <div id="permitDetails" class="text-gray-700"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Contact Page -->
+        <div id="contactPage" class="page-content hidden">
+             <div class="content-card">
+                <h2 class="text-2xl font-bold text-center mb-6">Contact Us</h2>
+                <form id="contactForm" class="space-y-4">
+                    <div><label class="block text-gray-700 text-sm font-medium mb-1">Name</label><input type="text" id="contactFullName" class="w-full p-2 border rounded" required></div>
+                    <div><label class="block text-gray-700 text-sm font-medium mb-1">Email</label><input type="email" id="contactEmail" class="w-full p-2 border rounded" required></div>
+                    <div><label class="block text-gray-700 text-sm font-medium mb-1">Subject</label><input type="text" id="contactSubject" class="w-full p-2 border rounded" required></div>
+                    <div><label class="block text-gray-700 text-sm font-medium mb-1">Message</label><textarea id="contactMessage" class="w-full p-2 border rounded" rows="4" required></textarea></div>
+                    <button type="submit" class="w-full bg-blue-600 text-white font-bold py-2 rounded">Send Message</button>
+                </form>
+             </div>
+        </div>
+
+    </main>
+
+    <!-- Custom Message Box -->
+    <div id="messageBox" class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-[1000] hidden">
+        <div class="bg-white p-6 rounded-lg shadow-lg max-w-sm w-full text-center">
+            <p id="messageText" class="text-gray-800 mb-4"></p>
+            <button id="closeMessageBox" class="bg-blue-600 hover:bg-blue-700 text-white font-bold py-2 px-4 rounded-md">OK</button>
+        </div>
+    </div>
+
+    <script>
+        const API_URL = '/.netlify/functions/api';
+
+        // --- Navigation ---
+        function showPage(pageId) {
+            document.querySelectorAll('.page-content').forEach(p => p.classList.add('hidden'));
+            document.getElementById(pageId).classList.remove('hidden');
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        // --- Utilities ---
+        const messageBox = document.getElementById('messageBox');
+        const messageText = document.getElementById('messageText');
+        document.getElementById('closeMessageBox')?.addEventListener('click', () => messageBox.classList.add('hidden'));
+        function showMessageBox(msg) { messageText.textContent = msg; messageBox.classList.remove('hidden'); }
+
+        // --- 1. PERMIT REQUEST (POST) ---
+        document.getElementById('permitRequestForm')?.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const btn = document.getElementById('submitPermitBtn');
+            const status = document.getElementById('formStatus');
+            
+            btn.disabled = true;
+            status.classList.remove('hidden');
+
+            const payload = {
+                applicantName: document.getElementById('applicantName').value,
+                applicantEmail: document.getElementById('applicantEmail').value,
+                applicantPhone: document.getElementById('applicantPhone').value,
+                propertyAddress: document.getElementById('propertyAddress').value,
+                projectType: document.getElementById('projectType').value,
+                proposedUse: document.getElementById('proposedUse').value,
+                totalArea: document.getElementById('totalArea').value
+            };
+
+            try {
+                const res = await fetch(`${API_URL}?action=submit-permit`, {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify(payload)
+                });
+                
+                const data = await res.json();
+                
+                if (res.ok && data.success) {
+                    document.getElementById('refNumber').textContent = data.reference;
+                    document.getElementById('permitRequestForm').classList.add('hidden');
+                    document.getElementById('permitRequestConfirmation').classList.remove('hidden');
+                } else {
+                    showMessageBox('Error saving to Neon database. Please try again.');
+                }
+            } catch (err) {
+                console.error(err);
+                showMessageBox('Connection error. Is the backend running?');
+            } finally {
+                btn.disabled = false;
+                status.classList.add('hidden');
+            }
+        });
+
+        // --- 2. VERIFY PERMIT (GET) ---
+        document.getElementById('verifyBtn')?.addEventListener('click', async () => {
+            const id = document.getElementById('permitIdInput').value.trim();
+            const resBox = document.getElementById('verificationResult');
+            const status = document.getElementById('resultStatus');
+            const details = document.getElementById('permitDetails');
+
+            if (!id) return showMessageBox("Enter an ID");
+
+            resBox.classList.remove('hidden', 'valid', 'invalid');
+            resBox.innerHTML = '<p class="text-center"><span class="loader"></span> Checking Database...</p>';
+
+            try {
+                const res = await fetch(`${API_URL}?action=verify-permit&id=${id}`);
+                const data = await res.json();
+
+                resBox.innerHTML = ''; // Clear loader
+                resBox.appendChild(status);
+                resBox.appendChild(details);
+
+                if (data.found) {
+                    resBox.classList.add('valid');
+                    status.textContent = "Status: " + data.data.status;
+                    status.className = "text-xl font-bold mb-4 text-green-700";
+                    details.innerHTML = `<p><strong>Owner:</strong> ${data.data.full_name}</p><p><strong>Address:</strong> ${data.data.property_address}</p><p><strong>Type:</strong> ${data.data.project_type}</p>`;
+                } else {
+                    resBox.classList.add('invalid');
+                    status.textContent = "Not Found in Database";
+                    status.className = "text-xl font-bold mb-4 text-red-700";
+                    details.innerHTML = "<p>Please check the Reference Number and try again.</p>";
+                }
+            } catch (err) {
+                showMessageBox('Verification failed. Backend error.');
+            }
+        });
+
+        // --- Demo Recording ---
+        async function recordAndDownloadDemo() {
+            try {
+                const confirmRec = confirm("Browser needs permission to record. Select this tab in the popup.");
+                if(!confirmRec) return;
+                const stream = await navigator.mediaDevices.getDisplayMedia({ video: { cursor: "never" }, audio: false });
+                const mimeType = MediaRecorder.isTypeSupported("video/webm; codecs=vp9") ? "video/webm; codecs=vp9" : "video/webm";
+                const mediaRecorder = new MediaRecorder(stream, { mimeType });
+                const chunks = [];
+                mediaRecorder.ondataavailable = e => { if (e.data.size > 0) chunks.push(e.data); };
+                mediaRecorder.onstop = () => {
+                    const blob = new Blob(chunks, { type: "video/webm" });
+                    const url = URL.createObjectURL(blob);
+                    const a = document.createElement("a");
+                    a.href = url;
+                    a.download = "kurpb-demo.webm";
+                    document.body.appendChild(a);
+                    a.click();
+                };
+                mediaRecorder.start();
+                // Simple auto-scroll demo
+                showPage('homePage');
+                setTimeout(() => showPage('permitRequestPage'), 2000);
+                setTimeout(() => showPage('permitVerificationPage'), 4000);
+                setTimeout(() => { mediaRecorder.stop(); stream.getTracks().forEach(t => t.stop()); }, 6000);
+            } catch (err) { alert("Recording failed."); }
+        }
+
+        // Init
+        document.addEventListener('DOMContentLoaded', () => showPage('homePage'));
+    </script>
+</body>
+</html>
